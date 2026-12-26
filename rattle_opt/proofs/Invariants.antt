@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.pcg.crate.given use update-given
+from Rattle.pcg.specs use direction
+from Rattle.dsp_core.specs.Lanes use clane_f64, lane_f64
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub update {𝓁} : update-given {𝓁, _}
+update = record {
+  step = λ now.
+      (now.i ≤ now.n)
+      × (length now.out.old ≡ length now.args.out.old)
+      × ((k : ℕ) → k < now.i →
+          clane_f64 now.out.old k ≡ direction now.args.beta (lane_f64 now.d.now k) (lane_f64 now.z.now k));
+  step-measure = λ now. now.n - now.i;
+}

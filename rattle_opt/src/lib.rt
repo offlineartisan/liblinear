@@ -1,0 +1,28 @@
+#![targets("x86_64-linux")]
+#![total]
+
+use dsp_core::{add64, mul64};
+ghost { from Rattle.dsp_core.specs.Lanes use clane_f64, lane_f64 };
+
+pub fn update(d: &[f64], z: &[f64], beta: f64, out: &mut [f64])
+    requires { (length d.now ≡ length out.old) × (length z.now ≡ length out.old) }
+    ensures len { length out.new ≡ length out.old }
+    ensures lanes {
+        (k : ℕ) → k < length out.old →
+        clane_f64 out.new k ≡ specs.direction beta (lane_f64 d.now k) (lane_f64 z.now k)
+    }
+{
+    let n = d.len();
+    let mut i: usize = 0;
+    'step: while i < n {
+        out[i] = add64(mul64(beta, d[i]), z[i]);
+        i += 1;
+    }
+}
+
+#[test]
+fn update_row() {
+    let mut out = [0.0; 3];
+    update(&[1.0, 2.0, -1.0], &[3.0, 4.0, 1.0], 0.5, &mut out);
+    assert!(out[0] == 3.5 && out[1] == 5.0 && out[2] == 0.5);
+}

@@ -1,0 +1,4 @@
+from RattleIeee.Arithmetic use add, mul
+from RattleIeee.Float use Float, binary64
+abbrev pub direction : Float → Float → Float → Float
+direction beta d z = add binary64 (mul binary64 beta d) z
