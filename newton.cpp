@@ -19,7 +19,6 @@ extern "C" {
 extern double dnrm2_(int *, double *, int *);
 extern double ddot_(int *, double *, int *, double *, int *);
 extern int daxpy_(int *, double *, double *, int *, double *, int *);
-extern int dscal_(int *, double *, double *, int *);
 
 #ifdef __cplusplus
 }
@@ -175,7 +174,6 @@ int NEWTON::pcg(double *g, double *M, double *s, double *r)
 {
 	int i, inc = 1;
 	int n = fun_obj->get_nr_variable();
-	double one = 1;
 	double *d = new double[n];
 	double *Hd = new double[n];
 	double zTr, znewTrnew, alpha, beta, cgtol, dHd;
@@ -230,8 +228,8 @@ int NEWTON::pcg(double *g, double *M, double *s, double *r)
 			z[i] = r[i] / M[i];
 		znewTrnew = ddot_(&n, z, &inc, r, &inc);
 		beta = znewTrnew/zTr;
-		dscal_(&n, &beta, d, &inc);
-		daxpy_(&n, &one, z, &inc, d, &inc);
+		for (i=0; i<n; i++)
+			d[i] = beta*d[i] + z[i];
 		zTr = znewTrnew;
 	}
 
